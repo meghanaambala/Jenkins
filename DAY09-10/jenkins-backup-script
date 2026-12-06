@@ -1,0 +1,6 @@
+#!/bin/bash
+BACKUP_DIR="/backup/jenkins_auto_backup_$(date +%F_%H_%M_%S)"      #bkp dir to be created
+sudo mkdir -p $BACKUP_DIR                 #dir to be created
+sudo cp -r /var/lib/jenkins/. $BACKUP_DIR       #copying jenkins all files  to bkp folder including hidden files
+sudo tar -cvzf $BACKUP_DIR.tar.gz $BACKUP_DIR        #bkp zip folder created
+sudo rm -rf $BACKUP_DIR              #deleting original folder after zip folder created
