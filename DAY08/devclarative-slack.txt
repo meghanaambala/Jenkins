@@ -1,10 +1,11 @@
+//declarative way PL with Slack notifications
 
 pipeline 
 {
   agent any
   tools
   {
-    maven "maven-3.9.6"
+    maven "maven-3.10.0"
   }
   stages
   {
@@ -13,7 +14,7 @@ pipeline
       steps
       {
       notifyBuild('STARTED')
-      git branch: 'master', url: 'https://github.com/kkdevopsb11/maven-webapplication-project-kkfunda.git'
+      git branch: 'master', url: 'https://github.com/meghanaambala/maven-webapplication-project-kkfunda.git'		
       }
     }
     stage('COMPILE')
@@ -50,11 +51,10 @@ pipeline
       {
         sh """
 
-      curl -u kk:password \
---upload-file /var/lib/jenkins/workspace/webapp-Declarative-Way-PL/target/maven-web-application.war \
-"http://52.66.253.234:8080/manager/text/deploy?path=/maven-web-application&update=true"
-          
-        """
+	curl -u meghana:Megh@1387 \
+	--upload-file /var/lib/jenkins/workspace/WebApplication-Declarative-way-PL/target/maven-web-application.war \
+"http://52.62.156.0:8080/manager/text/deploy?path=/maven-web-application&update=true"
+	"""
       }
     }
 
@@ -85,24 +85,51 @@ post {
 } //pipeline ending
 
 // Notification method
+
 def notifyBuild(String buildStatus = 'STARTED') {
+
     buildStatus = buildStatus ?: 'SUCCESS'
 
     def colorCode
-    def subject = "${buildStatus}: Job '${env.JOB_NAME} [${env.BUILD_NUMBER}]'"
-    def summary = "${subject} (${env.BUILD_URL})"
+    def emoji
 
     switch (buildStatus) {
         case 'STARTED':
-            colorCode = '#000000' // Black
+            emoji = '🚀'
+            colorCode = '#3498DB'
             break
+
         case 'SUCCESS':
-            colorCode = '#00FF00' // Green
+            emoji = '✅'
+            colorCode = '#2ECC71'
             break
+
+        case 'FAILURE':
+            emoji = '❌'
+            colorCode = '#FF0000'
+            break
+
+        case 'UNSTABLE':
+            emoji = '⚠️'
+            colorCode = '#F1C40F'
+            break
+
+        case 'ABORTED':
+            emoji = '🛑'
+            colorCode = '#808080'
+            break
+
         default:
-            colorCode = '#FF0000' // Red
+            emoji = '❓'
+            colorCode = '#808080'
     }
 
-    slackSend(color: colorCode, message: summary, channel: '#jio-project')
+    def subject = "${emoji} ${buildStatus}: Job '${env.JOB_NAME} [${env.BUILD_NUMBER}]'"
+    def summary = "${subject}\nBuild URL: ${env.BUILD_URL}"
 
+    slackSend(
+        color: colorCode,
+        message: summary,
+        channel: '#amd'
+    )
 }
