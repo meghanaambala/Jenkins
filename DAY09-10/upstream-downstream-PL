@@ -1,0 +1,25 @@
+//Upstream-downstream-PL
+pipeline {
+    agent any
+    tools {
+        maven 'maven-3.10.0'  // Refers to the Maven tool name you added
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+				git branch: 'master', url: 'https://github.com/meghanaambala/maven-webapplication-project-kkfunda.git'		
+				}    
+        }
+        stage('Build') {
+            steps {
+                sh "mvn clean package"
+            }
+        }
+        stage('master job') {
+            steps {
+               build job: 'canon-dev-PL' // dev triggers after master. dev is downstream for master
+            }
+        }
+
+     }
+}
