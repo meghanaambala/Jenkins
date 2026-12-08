@@ -1,0 +1,29 @@
+//parallel job execution
+pipeline
+{
+agent any
+tools{
+maven "maven-3.10.0"
+}
+stages{
+	stage('checkout'){
+		steps{
+			git branch: 'master', url: 'https://github.com/meghanaambala/maven-webapplication-project-kkfunda.git'		
+		}
+	}
+	stage('build and sonar'){                 //build and sq report runs at 1 stage
+		steps{
+			parallel(
+			"Build":{
+			sh "mvn clean package"
+			},
+			"sonar":{
+			sh "mvn sonar:sonar"
+				}
+			)
+		}
+	
+	}
+
+}//stages ends
+}//pipeline ends
